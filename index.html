@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gestão Xenon</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding-bottom: 70px; background-color: #f5f5f5; }
+        header { background: #111; color: white; padding: 16px; text-align: center; }
+        h1, h2 { margin: 0 0 16px 0; }
+        .tab-content { padding: 16px; max-width: 1200px; margin: 0 auto; }
+        
+        .grid-produtos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; padding: 16px 0; }
+        .card-produto-ml { background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #eee; transition: 0.2s; }
+        .card-produto-ml:hover { box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .vitrine-click { cursor: pointer; }
+        
+        .card-produto-ml img { width: 100%; height: 200px; object-fit: contain; background-color: #ffffff; padding: 5px; box-sizing: border-box; }
+        
+        .card-produto-ml .info { padding: 12px; display: flex; flex-direction: column; flex-grow: 1; }
+        .card-produto-ml h3 { font-size: 15px; margin: 0 0 6px 0; font-weight: normal; color: #333; }
+        .card-produto-ml .preco { font-size: 20px; font-weight: bold; margin: 0 0 4px 0; color: #333; }
+        .estrelas-vitrine { color: #3483fa; font-size: 12px; margin-bottom: 8px; }
+        
+        .detalhes-dono { background: #f9f9f9; padding: 8px; border-radius: 4px; margin: 8px 0; font-size: 12px; color: #555; }
+        .btn-vender { background: #00a650; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-weight: bold; flex-grow: 1; margin-top: 6px; }
+        .btn-excluir { background: #ff4d4d; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; margin-top: 6px; }
+        
+        .table-responsive { overflow-x: auto; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; background: white; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #3483fa; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        
+        form input, form select, form button { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        form label { font-weight: bold; font-size: 13px; display: block; margin-bottom: 4px; }
+
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #333; display: flex; justify-content: space-around; padding: 10px 0; z-index: 1000; }
+        .bottom-nav button { background: none; border: none; color: white; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; position: relative; }
+        .cart-badge { background: #ff4d4d; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; position: absolute; top: -5px; right: -5px; font-weight: bold; }
+
+        .btn-voltar { background: transparent; border: none; color: #3483fa; cursor: pointer; font-size: 14px; margin-bottom: 16px; padding: 0; font-weight: bold; }
+        .produto-detalhe-container { display: flex; flex-direction: column; background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        @media (min-width: 768px) { .produto-detalhe-container { flex-direction: row; gap: 32px; } }
+        
+        .galeria-imagens { flex: 1; display: flex; flex-direction: column; align-items: center; }
+        .imagem-principal { width: 100%; max-width: 400px; height: 400px; object-fit: contain; border: 1px solid #eee; border-radius: 4px; margin-bottom: 12px; background-color: #ffffff; }
+        .miniaturas { display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding-bottom: 8px; }
+        .miniatura { width: 60px; height: 60px; object-fit: cover; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; opacity: 0.6; transition: 0.2s; background-color: #ffffff;}
+        .miniatura.ativa, .miniatura:hover { opacity: 1; border-color: #3483fa; border-width: 2px; }
+        
+        .info-detalhe { flex: 1; }
+        .info-detalhe h1 { font-size: 22px; color: #333; margin-bottom: 8px; }
+        .info-detalhe .avaliacao { color: #3483fa; font-size: 16px; margin-bottom: 16px; }
+        .info-detalhe .preco-grande { font-size: 36px; color: #333; margin-bottom: 16px; font-weight: 300; }
+        .info-detalhe .estoque-info { background: #f5f5f5; padding: 12px; border-radius: 8px; margin-bottom: 16px; }
+
+        .item-carrinho { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .item-carrinho img { width: 60px; height: 60px; object-fit: contain; background: #fff; border-radius: 4px; margin-right: 12px; }
+        .carrinho-info { flex: 1; }
+        .carrinho-acoes { display: flex; align-items: center; gap: 10px; }
+        .carrinho-total { background: white; padding: 16px; border-radius: 8px; margin-top: 16px; text-align: right; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .btn-comprar { background: #3483fa; color: white; border: none; padding: 16px; font-size: 18px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
+
+        .container-filtros { display: flex; gap: 15px; flex-wrap: wrap; align-items: center; background: white; padding: 12px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 15px; }
+        .grupo-filtro { display: flex; align-items: center; gap: 6px; }
+        .grupo-filtro select { width: auto !important; padding: 6px !important; margin: 0 !important; }
+        .btn-limpar-hist { background: #ff4d4d; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; width: auto !important; margin: 0 0 0 auto !important; }
+        
+        .btn-encomendar-detalhe { background: #ff9900; color: white; padding: 16px; border: none; border-radius: 6px; width: 100%; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 10px; }
+        .btn-efetivar-enc { background: #00a650; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px; }
+        .btn-cancelar-enc { background: #ff4d4d; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header><h1>Gestão Xenon</h1></header>
+    <main id="app-content">
+        
+        <section id="tela-vitrine" class="tab-content active">
+            <h2>🛒 Vitrine</h2>
+            <div id="lista-vitrine" class="grid-produtos"></div>
+        </section>
+
+        <section id="tela-detalhes" class="tab-content" style="display: none;">
+            <button class="btn-voltar" onclick="mudarTela('tela-vitrine')">‹ Voltar</button>
+            <div id="detalhes-conteudo"></div>
+        </section>
+
+        <section id="tela-carrinho" class="tab-content" style="display: none;">
+            <h2>🛍️ Meu Carrinho</h2>
+            <div id="lista-carrinho"></div>
+            <div class="carrinho-total" id="carrinho-resumo" style="display: none;">
+                <h3 style="margin: 0 0 10px 0;">Total: <span id="total-carrinho-valor">R$ 0.00</span></h3>
+                <button class="btn-comprar" onclick="finalizarCompraCarrinho()">Finalizar Compra</button>
+            </div>
+        </section>
+
+        <section id="tela-encomendas" class="tab-content" style="display: none;">
+            <h2>📋 Encomendas Pendentes</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Cliente</th><th>Produto</th><th>Qtd</th><th>Total</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody id="corpo-tabela-encomendas"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tela-painel" class="tab-content" style="display: none;">
+            <h2>⚙️ Meu Painel</h2>
+            <div id="lista-painel" class="grid-produtos"></div>
+        </section>
+
+        <section id="tela-editar" class="tab-content" style="display: none;">
+            <h2>✏️ Editar / Repor</h2>
+            <form id="form-edit-perfume" onsubmit="salvarEdicao(event)">
+                <select id="edit-produto-id" onchange="atualizarCamposEdicao()" required><option value="">-- Selecione --</option></select>
+                <label>Novo Custo (R$)</label><input type="number" id="edit-custo" step="0.01" required>
+                <label>Nova Venda / Preço Normal (R$)</label><input type="number" id="edit-venda" step="0.01" required>
+                <label>Novo Valor Promocional (R$ - Opcional)</label><input type="number" id="edit-promocional" step="0.01">
+                <label>Add Estoque (Deixe 0 p/ não alterar)</label><input type="number" id="edit-adicionar-estoque" min="0" value="0" required>
+                <label>Desconto Máx (%)</label><input type="number" id="edit-desconto" step="0.1" required>
+                
+                <h4 style="margin: 15px 0 5px 0;">Atualizar Fotos (Opcional)</h4>
+                <input type="text" id="edit-imagem" placeholder="Foto Principal" required>
+                <input type="text" id="edit-img-extra-1" placeholder="Foto Extra 1">
+                <input type="text" id="edit-img-extra-2" placeholder="Foto Extra 2">
+                <input type="text" id="edit-img-extra-3" placeholder="Foto Extra 3">
+                <input type="text" id="edit-img-extra-4" placeholder="Foto Extra 4">
+                <input type="text" id="edit-img-extra-5" placeholder="Foto Extra 5">
+
+                <button type="submit" style="background: #00a650; color: white; font-weight: bold; margin-top: 10px;">Atualizar Cadastro</button>
+            </form>
+        </section>
+
+        <section id="tela-metricas" class="tab-content" style="display: none;">
+            <h2>📊 Relatório</h2>
+            
+            <div class="container-filtros">
+                <div class="grupo-filtro">
+                    <label for="filtro-dias"><strong>Período:</strong></label>
+                    <select id="filtro-dias" onchange="carregarMetricas()">
+                        <option value="todos">Todo o período</option>
+                        <option value="7">Últimos 7 dias</option>
+                        <option value="15">Últimos 15 dias</option>
+                        <option value="30">Últimos 30 dias</option>
+                    </select>
+                </div>
+                
+                <div class="grupo-filtro">
+                    <label for="filtro-ordem"><strong>Ordem:</strong></label>
+                    <select id="filtro-ordem" onchange="carregarMetricas()">
+                        <option value="nome_asc">Nome (A-Z)</option>
+                        <option value="nome_desc">Nome (Z-A)</option>
+                        <option value="faturamento_desc">Maior Faturamento</option>
+                        <option value="lucro_desc">Maior Lucro</option>
+                    </select>
+                </div>
+
+                <button class="btn-limpar-hist" onclick="limparHistoricoVendas()">Limpar Histórico</button>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>Produto</th><th>Vendidas</th><th>Estoque</th><th>Bruto</th><th>Desc</th><th>Faturamento</th><th>Lucro</th></tr>
+                    </thead>
+                    <tbody id="corpo-tabela-metricas"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tela-cadastro" class="tab-content" style="display: none;">
+            <h2>➕ Cadastrar Novo</h2>
+            <form id="form-add-perfume">
+                <input type="text" id="nome" placeholder="Nome do Perfume" required>
+                <input type="number" id="custo" placeholder="Custo (R$)" step="0.01" required>
+                <input type="number" id="venda" placeholder="Venda / Preço Normal (R$)" step="0.01" required>
+                <input type="number" id="promocional" placeholder="Valor Promocional (R$ - Opcional)" step="0.01">
+                <input type="number" id="estoque" placeholder="Qtd Inicial" required>
+                <input type="number" id="desconto" placeholder="Desc. Máx (%)" step="0.1" required>
+                <input type="number" id="estrelas" placeholder="Avaliação (1 a 5)" step="0.1" min="1" max="5" value="5" required>
+                
+                <h4 style="margin: 10px 0 5px 0;">Fotos do Produto (Até 6)</h4>
+                <input type="text" id="imagem_url" placeholder="Foto 1 (Principal - Obrigatória)" required>
+                <input type="text" id="img_extra_1" placeholder="Foto 2 (Opcional)">
+                <input type="text" id="img_extra_2" placeholder="Foto 3 (Opcional)">
+                <input type="text" id="img_extra_3" placeholder="Foto 4 (Opcional)">
+                <input type="text" id="img_extra_4" placeholder="Foto 5 (Opcional)">
+                <input type="text" id="img_extra_5" placeholder="Foto 6 (Opcional)">
+
+                <button type="submit" style="background: #3483fa; color: white; font-weight: bold; margin-top: 10px;">Salvar no Banco</button>
+            </form>
+        </section>
+
+    </main>
+    <nav class="bottom-nav">
+        <button onclick="mudarTela('tela-vitrine')">🛒 Vitrine</button>
+        <button onclick="mudarTela('tela-carrinho')">
+            🛍️ Carrinho <span id="badge-carrinho" class="cart-badge" style="display: none;">0</span>
+        </button>
+        <button onclick="mudarTela('tela-encomendas')">📋 Encomendas</button>
+        <button onclick="mudarTela('tela-painel')">⚙️ Painel</button>
+        <button onclick="mudarTela('tela-editar')">✏️ Editar</button>
+        <button onclick="mudarTela('tela-metricas')">📊 Métricas</button>
+        <button onclick="mudarTela('tela-cadastro')">➕ Cadastrar</button>
+    </nav>
+    <script src="/static/script.js"></script>
+</body>
+</html>
